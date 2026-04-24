@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WinDrop - Windows Game & App Hub</title>
+  <style>
+    :root {
+      --bg-0: #071522;
+      --bg-1: #0f2f47;
+      --bg-2: #1f4f79;
+      --panel: rgba(10, 24, 38, 0.75);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --text: #eaf5ff;
+      --muted: #a9c5de;
+      --accent: #39c0ff;
+      --accent-2: #87e3ff;
+      --ok: #35d18d;
+      --warn: #ffd166;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Tahoma", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(57, 192, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 90% 5%, rgba(135, 227, 255, 0.2), transparent 40%),
+        linear-gradient(135deg, var(--bg-0), var(--bg-1) 45%, var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      opacity: 0.15;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, 94vw);
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(13, 32, 50, 0.9), rgba(12, 46, 72, 0.82));
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      display: grid;
+      gap: 16px;
+      animation: rise 700ms ease-out both;
+    }
+
+    .badge {
+      width: fit-content;
+      border: 1px solid rgba(135, 227, 255, 0.5);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: var(--accent-2);
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: rgba(57, 192, 255, 0.12);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 2.5vw, 2.7rem);
+      line-height: 1.15;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 70ch;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button, .link-btn {
+      border: 0;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 11px 16px;
+      transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .primary {
+      background: linear-gradient(90deg, #27aff2, #79dcff);
+      color: #062338;
+      box-shadow: 0 10px 22px rgba(57, 192, 255, 0.35);
+    }
+
+    .secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text);
+    }
+
+    button:hover, .link-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .section {
+      margin-top: 24px;
+      animation: rise 800ms ease-out both;
+      animation-delay: 120ms;
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+      letter-spacing: 0.2px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 10px;
+      backdrop-filter: blur(3px);
+      transform: translateY(14px);
+      opacity: 0;
+      animation: rise 600ms ease forwards;
+    }
+
+    .card:nth-child(2) { animation-delay: 70ms; }
+    .card:nth-child(3) { animation-delay: 140ms; }
+    .card:nth-child(4) { animation-delay: 210ms; }
+    .card:nth-child(5) { animation-delay: 280ms; }
+    .card:nth-child(6) { animation-delay: 350ms; }
+
+    .thumb {
+      height: 110px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(135deg, rgba(57,192,255,0.25), rgba(5,18,30,0.45));
+      display: grid;
+      place-items: center;
+      color: var(--accent-2);
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      min-height: 2.2em;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini {
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+
+    .fake {
+      background: rgba(53, 209, 141, 0.16);
+      border: 1px solid rgba(53, 209, 141, 0.6);
+      color: #c7ffdf;
+    }
+
+    .info {
+      background: rgba(255, 209, 102, 0.15);
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      color: #ffe7aa;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(3, 20, 33, 0.95);
+      border: 1px solid rgba(135, 227, 255, 0.6);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+      max-width: min(90vw, 380px);
+      font-size: 0.9rem;
+      z-index: 9;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge">Free Demo Hub</span>
+      <h1>WinDrop: Windows Downloads + Games (Demo)</h1>
+      <p class="lead">
+        This page looks like a Windows download hub with games and tools. The buttons are set to demo mode: they act downloadable but do not install anything.
+      </p>
+      <div class="hero-actions">
+        <button class="primary" id="copyLinkBtn">Copy Free Link</button>
+        <a class="link-btn secondary" href="#games">Go To Games</a>
+      </div>
+    </section>
+
+    <section class="section" id="games">
+      <h2>Downloadable Games For Windows (Demo Buttons)</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="thumb">A7</div>
+          <h3 class="title">Apex 7 Arena</h3>
+          <p class="meta">Fast shooter style demo listing for Windows 10/11.</p>
+          <div class="card-actions">
+            <button class="mini fake" data-item="Apex 7 Arena">Download For Windows</button>
+            <button class="mini info" data-preview="Apex 7 Arena">Preview</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="thumb">RW</div>
+          <h3 class="title">Racing Wave</h3>
+          <p class="meta">Arcade racing demo slot with no real file download.</p>
+          <div class="card-actions">
+            <button class="mini fake" data-item="Racing Wave">Download For Windows</button>
+            <button class="mini info" data-preview="Racing Wave">Preview</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="thumb">MS</div>
+          <h3 class="title">Mystic Survival</h3>
+          <p class="meta">Adventure-themed mock game card for your hub.</p>
+          <div class="card-actions">
+            <button class="mini fake" data-item="Mystic Survival">Download For Windows</button>
+            <button class="mini info" data-preview="Mystic Survival">Preview</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Other Windows Stuff</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="thumb">WD</div>
+          <h3 class="title">Windows Defender Tools</h3>
+          <p class="meta">Security utility category in demo mode.</p>
+          <div class="card-actions"><button class="mini fake" data-item="Windows Defender Tools">Download For Windows</button></div>
+        </article>
+        <article class="card">
+          <div class="thumb">PT</div>
+          <h3 class="title">PowerToys Suite</h3>
+          <p class="meta">Productivity bundle placeholder listing.</p>
+          <div class="card-actions"><button class="mini fake" data-item="PowerToys Suite">Download For Windows</button></div>
+        </article>
+        <article class="card">
+          <div class="thumb">PN</div>
+          <h3 class="title">Paint + Notepad Pack</h3>
+          <p class="meta">Classic Windows-style tool collection.</p>
+          <div class="card-actions"><button class="mini fake" data-item="Paint + Notepad Pack">Download For Windows</button></div>
+        </article>
+      </div>
+    </section>
+
+    <p class="footer-note">No payment links. No real downloads. This is a safe visual demo page.</p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const toast = document.getElementById("toast");
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    document.querySelectorAll("button[data-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.getAttribute("data-item");
+        showToast(`${item}: Demo download clicked (no real file).`);
+      });
+    });
+
+    document.querySelectorAll("button[data-preview]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.getAttribute("data-preview");
+        showToast(`${item}: Preview page coming soon.`);
+      });
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      const demoLink = window.location.href;
+      try {
+        await navigator.clipboard.writeText(demoLink);
+        showToast(`Link copied: ${demoLink}`);
+      } catch {
+        showToast("Could not auto-copy. Copy this page URL from your browser bar.");
+      }
+    });
+  </script>
+</body>
+</html>
